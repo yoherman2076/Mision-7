@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { login } from '../services/authService'
+import { login, register } from '../services/authService'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(localStorage.getItem('token'))
@@ -39,5 +39,13 @@ export const useAuthStore = defineStore('auth', () => {
     return !!token.value
   }
 
-  return { token, user, loginUser, logout, isAuthenticated, loadUserFromStorage }
+  async function registerUser(data: { name: string; email: string; password: string }) {
+    const response = await register(data)
+    token.value = response.token
+    user.value = response.user
+    localStorage.setItem('token', response.token)
+    localStorage.setItem('user', JSON.stringify(response.user))
+  }
+
+  return { token, user, loginUser, registerUser, logout, isAuthenticated, loadUserFromStorage }
 })
